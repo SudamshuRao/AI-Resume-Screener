@@ -16,7 +16,7 @@ services:
     restart: unless-stopped
 
   api-service:
-    build: ./services/api
+    build: ./services/api/api
     ports:
       - "8000:8000"
     depends_on:
@@ -48,7 +48,7 @@ services:
       - "8001:8001"
     environment:
       - GROQ_API_KEY=${GROQ_API_KEY:?GROQ_API_KEY must be set}
-      - GROQ_MODEL=${GROQ_MODEL:-llama3-8b-8192}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
       - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2:-false}
       - LANGCHAIN_API_KEY=${LANGCHAIN_API_KEY:-}
       - ENVIRONMENT=${ENVIRONMENT:-production}

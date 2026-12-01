@@ -24,6 +24,16 @@ router = APIRouter(tags=["analysis"])
 AGENT_TIMEOUT_SECONDS = 600.0
 
 
+def _ats_int(ats) -> int | None:
+    """Pull the 0-100 integer score out of the agent's ATS dict, if present."""
+    if isinstance(ats, dict) and ats.get("score") is not None:
+        try:
+            return int(ats["score"])
+        except (TypeError, ValueError):
+            return None
+    return None
+
+
 def _to_json_str(value) -> str | None:
     """Serialize *value* to a JSON string for DB storage, or return None."""
     if value is None:
@@ -142,6 +152,8 @@ async def trigger_analysis(
         output_tokens=agent_data.get("output_tokens", 0),
         interview_qa=_to_json_str(agent_data.get("interview_qa")),
         company_research=_to_json_str(agent_data.get("company_research")),
+        ats_score=_ats_int(agent_data.get("ats_score")),
+        ats_details=_to_json_str(agent_data.get("ats_score")),
         created_at=datetime.now(timezone.utc),
     )
     db.add(analysis)
@@ -253,6 +265,8 @@ async def trigger_analysis_stream(
                                             output_tokens=result.get("output_tokens", 0),
                                             interview_qa=_to_json_str(result.get("interview_qa")),
                                             company_research=_to_json_str(result.get("company_research")),
+                                            ats_score=_ats_int(result.get("ats_score")),
+                                            ats_details=_to_json_str(result.get("ats_score")),
                                             created_at=datetime.now(timezone.utc),
                                         )
                                         db.add(analysis)

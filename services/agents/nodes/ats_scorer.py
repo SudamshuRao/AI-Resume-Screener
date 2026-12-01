@@ -27,6 +27,14 @@ def _normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9\s]", " ", text.lower())
 
 
+def _has_phrase(phrase: str, text: str) -> bool:
+    """Whole-word match of a normalized phrase inside normalized text."""
+    phrase = phrase.strip()
+    if not phrase:
+        return False
+    return re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", text) is not None
+
+
 def _token_set(text: str) -> set[str]:
     """All meaningful words (3+ chars) from a block of text."""
     return {w for w in _normalize(text).split() if len(w) >= 3}
@@ -37,11 +45,11 @@ def _keyword_hit(keyword: str, resume_text: str) -> bool:
     norm_kw = _normalize(keyword)
     norm_resume = _normalize(resume_text)
     # Full phrase match first
-    if norm_kw in norm_resume:
+    if _has_phrase(norm_kw, norm_resume):
         return True
-    # All significant words must appear
+    # All significant words must appear (as whole words)
     words = [w for w in norm_kw.split() if len(w) >= 4]
-    return bool(words) and all(w in norm_resume for w in words)
+    return bool(words) and all(_has_phrase(w, norm_resume) for w in words)
 
 
 # ATS formatting red-flag patterns

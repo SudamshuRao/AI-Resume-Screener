@@ -96,44 +96,57 @@ def _normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9\s]", " ", text.lower())
 
 
+def _has_phrase(phrase: str, text: str) -> bool:
+    """True if `phrase` appears in `text` as whole words (both already normalized).
+
+    Plain substring checks caused false positives, e.g. the alias "ts" for
+    TypeScript matching inside "results" or "sets".
+    """
+    phrase = phrase.strip()
+    if not phrase:
+        return False
+    return re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", text) is not None
+
+
 def _skill_match(skill: str, resume_text: str, resume_skills: List[str]) -> str:
     """
     Classify a JD skill against the resume.
     Returns 'match', 'partial', or 'miss'.
     Checks direct text/skill-list matches first, then synonym aliases.
+    All comparisons are whole-word, never raw substrings.
     """
-    norm_skill = _normalize(skill)
+    norm_skill = _normalize(skill).strip()
     norm_resume = _normalize(resume_text)
-    norm_skills_list = [_normalize(s) for s in resume_skills]
+    norm_skills_list = [_normalize(s).strip() for s in resume_skills]
 
-    # --- Full match: skill phrase appears literally in resume text ---
-    if norm_skill in norm_resume:
+    # --- Full match: skill phrase appears in resume text ---
+    if _has_phrase(norm_skill, norm_resume):
         return "match"
 
-    # --- Full match: against parsed skills list ---
+    # --- Full match: against parsed skills list (either side contains the other as whole words) ---
     for s in norm_skills_list:
-        if norm_skill == s or norm_skill in s or s in norm_skill:
+        if s and (_has_phrase(norm_skill, s) or _has_phrase(s, norm_skill)):
             return "match"
 
     # --- Alias match: check known synonyms against resume text and skills list ---
     aliases = _SKILL_ALIASES.get(norm_skill, [])
     for alias in aliases:
-        norm_alias = _normalize(alias)
-        if norm_alias in norm_resume:
+        norm_alias = _normalize(alias).strip()
+        if _has_phrase(norm_alias, norm_resume):
             return "match"
         for s in norm_skills_list:
-            if norm_alias in s or s in norm_alias:
+            if s and (_has_phrase(norm_alias, s) or _has_phrase(s, norm_alias)):
                 return "match"
 
     # --- Partial: a meaningful word (4+ chars) from the skill appears in resume text ---
     words = [w for w in norm_skill.split() if len(w) >= 4]
-    if words and any(w in norm_resume for w in words):
+    if words and any(_has_phrase(w, norm_resume) for w in words):
         return "partial"
 
     # --- Partial: any alias word appears in resume text ---
     for alias in aliases:
         alias_words = [w for w in _normalize(alias).split() if len(w) >= 4]
-        if alias_words and any(w in norm_resume for w in alias_words):
+        if alias_words and any(_has_phrase(w, norm_resume) for w in alias_words):
             return "partial"
 
     return "miss"

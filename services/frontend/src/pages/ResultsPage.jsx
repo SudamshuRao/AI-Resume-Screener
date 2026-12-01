@@ -138,6 +138,7 @@ export default function ResultsPage() {
   const bullets  = (analysis.tailored_bullets || []).filter(b => b.tailored?.trim());
   const qa       = analysis.interview_qa    || [];
   const matchPct = gap.match_percentage ?? null;
+  const ats      = analysis.ats_details     || null;
 
   /* handlers ── unchanged logic, same as before */
   const handleNewResumePDF = async (e) => {
@@ -331,6 +332,47 @@ export default function ResultsPage() {
                 </div>
               )}
             </div>
+
+            {/* ATS score */}
+            {ats && typeof ats.score === "number" && (
+              <div className="rp-ats">
+                <div className="rp-ats-head">
+                  <div className="rp-ats-score">
+                    <span className="rp-ats-num">{ats.score}</span>
+                    <span className="rp-ats-den">/100</span>
+                  </div>
+                  <div className="rp-ats-meta">
+                    <div className="rp-gap-summary-eyebrow">ATS Compatibility</div>
+                    <p className="rp-ats-assessment">{ats.overall_assessment}</p>
+                  </div>
+                </div>
+                {ats.score_breakdown && (
+                  <div className="rp-ats-bars">
+                    {[
+                      ["Keyword coverage", ats.score_breakdown.keyword_coverage, 50],
+                      ["Required skills",  ats.score_breakdown.skill_coverage,   30],
+                      ["Formatting",       ats.score_breakdown.formatting,       20],
+                    ].map(([label, val, max]) => (
+                      <div key={label} className="rp-ats-bar-row">
+                        <span className="rp-ats-bar-label">{label}</span>
+                        <div className="rp-ats-bar-track">
+                          <div className="rp-ats-bar-fill" style={{ width: `${Math.max(0, Math.min(100, ((val ?? 0) / max) * 100))}%` }} />
+                        </div>
+                        <span className="rp-ats-bar-val">{val ?? 0}/{max}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(ats.keyword_misses || []).length > 0 && (
+                  <div className="rp-ats-misses">
+                    <span className="rp-ats-bar-label">Missing JD keywords</span>
+                    <div className="rp-chips-wrap">
+                      {ats.keyword_misses.map(k => <Chip key={k} label={k} variant="miss" />)}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Formatting tips */}
             {(gap.formatting_tips || []).length > 0 && (

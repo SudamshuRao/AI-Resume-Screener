@@ -1028,6 +1028,22 @@ input.icon-input[type="text"]:focus {
   height: 100%; border-radius: 99px;
   transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
 }
+.rp-ats {
+  background: #111d30; border: 1px solid #1a2840; border-radius: 12px; padding: 1.25rem 1.5rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.rp-ats-head { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.rp-ats-score { display: flex; align-items: baseline; gap: 0.15rem; flex-shrink: 0; min-width: 120px; justify-content: center; }
+.rp-ats-num { font-size: 2.6rem; font-weight: 800; color: #38bdf8; line-height: 1; }
+.rp-ats-den { font-size: 0.95rem; font-weight: 700; color: #475569; }
+.rp-ats-meta { flex: 1; min-width: 0; }
+.rp-ats-bars { display: flex; flex-direction: column; gap: 0.55rem; }
+.rp-ats-bar-row { display: grid; grid-template-columns: 140px 1fr 56px; align-items: center; gap: 0.75rem; }
+.rp-ats-bar-label { font-size: 0.78rem; font-weight: 600; color: #64748b; }
+.rp-ats-bar-track { height: 6px; border-radius: 999px; background: #1a2840; overflow: hidden; }
+.rp-ats-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #6366f1); }
+.rp-ats-bar-val { font-size: 0.78rem; font-weight: 700; color: #94a3b8; text-align: right; }
+.rp-ats-misses { display: flex; flex-direction: column; gap: 0.5rem; }
 .rp-ats-assessment { font-size: 0.9rem; color: #64748b; line-height: 1.65; margin: 0; }
 
 .rp-tips {
